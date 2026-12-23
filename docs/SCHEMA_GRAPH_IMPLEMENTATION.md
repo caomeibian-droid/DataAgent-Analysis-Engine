@@ -2,7 +2,6 @@
 
 ## 范围
 
-开发目录 `DataAgent-schema-graph`，分支 `codex/schema-graph-phase1`。本轮复用原有授权 Schema 检索和 SimpleVectorStore，不调用模型或外部 API。开关 `spring.ai.alibaba.data-agent.vector-store.enable-schema-graph` 默认为 `false`。
 
 ## 实现
 

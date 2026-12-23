@@ -1,3 +1,5 @@
+> Historical / Phase 2：本节记录早期设计。当前能力请参阅 [验收记录](FINAL_ACCEPTANCE.md) 和 [Schema Graph 实现](SCHEMA_GRAPH_IMPLEMENTATION.md)。
+
 # 动态 DAG 执行引擎第一轮研发记录
 
 ## 原有架构与接入边界

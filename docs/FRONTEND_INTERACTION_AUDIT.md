@@ -1,4 +1,4 @@
-# DataAgent 前端交互验证
+# DataAgent 前端交互测试
 
 ## 验证边界
 
@@ -16,7 +16,7 @@
 5. 正常终止时，Store 先结束流式 UI，再异步保存 timeline JSON 和可选 `FINAL_ANSWER`，成功后重新读取会话历史。
 6. `selectSession()` 调用 `chatService.getSessionMessages()`；刷新后组件依靠后端返回的 timeline 消息恢复历史时间线。
 
-## 原代码确认的问题
+## 回归测试发现
 
 修改前的针对性测试结果为 6 项中 4 项失败：
 

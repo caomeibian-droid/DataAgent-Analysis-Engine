@@ -4,7 +4,7 @@
 
 Compose project `dataagent-final` uses its own named volumes. The management MySQL, 25-business-table PostgreSQL fixture, Java backend and Nuxt frontend started successfully. The commerce database also contains `schema_documents` (26 physical tables total). `orders` has 3 fixture rows. Management database initialized the `dag_run`, `dag_task_run` and `agent_column_policy` tables. After restarting both database containers, their data remained available. Backend and both databases reported healthy; backend `/v3/api-docs` and frontend `/agent/new` returned HTTP 200. The frontend image was built from the generated Nuxt static output, and the backend image from the locally built JAR. The initially failing Nginx upstream resolution, IPv6-only management endpoint health probe and optional Elasticsearch health indicator were corrected in this deployment profile.
 
-Prometheus and Grafana image pulls were still in progress at the time of this record. Actuator `/actuator/prometheus` returned `jvm_memory_used_bytes` inside the backend container. This is **not** evidence of successful Prometheus scraping. No paid model call was made: a reusable DashScope API key was not found in the current environment or adjacent development directories, and the fresh management database has no model configuration. Consequently, the natural-language-to-DAG-to-report path is unverified in this isolated stack.
+Actuator returned `jvm_memory_used_bytes` inside the backend container. Prometheus/Grafana scraping and the model-backed end-to-end path remain unverified in this deployment.
 
 ## Controlled comparisons
 
