@@ -1,7 +1,5 @@
 # Security Policy
 
-## Reporting a Vulnerability
+Please report vulnerabilities privately through the repository owner's GitHub profile: https://github.com/caomeibian-droid . Avoid posting credentials or exploit details in public issues.
 
-Please report any security issue or Higress crash report to [ASRC](https://security.alibaba.com/)(Alibaba Security Response Center) where the issue will be triaged appropriately.
-
-Thank you in advance for helping to keep Spring AI Alibaba DataAgent secure.
+This project is based on Spring AI Alibaba DataAgent. Upstream security reports can be directed to https://security.alibaba.com/ .
