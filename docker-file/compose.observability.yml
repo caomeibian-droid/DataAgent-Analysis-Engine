@@ -1,0 +1,99 @@
+services:
+  management-db:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: saa_data_agent
+      MYSQL_ROOT_PASSWORD: ${MANAGEMENT_DB_PASSWORD:?set MANAGEMENT_DB_PASSWORD in docker-file/.env}
+    volumes:
+      - management_data:/var/lib/mysql
+      - ../data-agent-management/src/main/resources/sql/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ../data-agent-management/src/main/resources/sql/data.sql:/docker-entrypoint-initdb.d/02_data.sql:ro
+      - ../data-agent-management/src/main/resources/sql/dag-run-migration.sql:/docker-entrypoint-initdb.d/03_dag_run.sql:ro
+      - ../data-agent-management/src/main/resources/sql/agent-column-policy-migration.sql:/docker-entrypoint-initdb.d/04_column_policy.sql:ro
+    healthcheck:
+      test: [CMD-SHELL, 'mysqladmin ping -h 127.0.0.1 -uroot -p"$$MYSQL_ROOT_PASSWORD" --silent']
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  commerce-db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: commerce_lab
+      POSTGRES_USER: commerce_lab
+      POSTGRES_PASSWORD: ${EXPERIMENT_DB_PASSWORD:?set EXPERIMENT_DB_PASSWORD in docker-file/.env}
+    volumes:
+      - commerce_data:/var/lib/postgresql/data
+      - ../experiments/schema-retrieval/sql/01_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ../experiments/schema-retrieval/sql/02_seed.sql:/docker-entrypoint-initdb.d/02_seed.sql:ro
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U commerce_lab -d commerce_lab']
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  backend:
+    image: dataagent-audit-backend:local
+    build:
+      context: ..
+      dockerfile: docker-file/Dockerfile-management-v2
+    environment:
+      DATA_AGENT_DATASOURCE_URL: jdbc:mysql://management-db:3306/saa_data_agent?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      DATA_AGENT_DATASOURCE_USERNAME: root
+      DATA_AGENT_DATASOURCE_PASSWORD: ${MANAGEMENT_DB_PASSWORD:?set MANAGEMENT_DB_PASSWORD in docker-file/.env}
+      DATA_AGENT_DATASOURCE_SQL_INIT: never
+      AI_DASHSCOPE_API_KEY: ${AI_DASHSCOPE_API_KEY:-}
+      DATA_AGENT_MANAGEMENT_BIND: 0.0.0.0
+      MANAGEMENT_HEALTH_ELASTICSEARCH_ENABLED: 'false'
+    volumes:
+      - uploads:/app/uploads
+    ports:
+      - 127.0.0.1:8065:8065
+    depends_on:
+      management-db: { condition: service_healthy }
+      commerce-db: { condition: service_healthy }
+    healthcheck:
+      test: [CMD-SHELL, 'bash -c "exec 3<>/dev/tcp/::1/8066; printf ''GET /actuator/health HTTP/1.0\r\nHost: localhost\r\n\r\n'' >&3; grep -q UP <&3"']
+      interval: 15s
+      timeout: 5s
+      retries: 12
+    mem_limit: 2g
+
+  frontend:
+    image: dataagent-audit-frontend:local
+    build:
+      context: ..
+      dockerfile: docker-file/Dockerfile-nuxt-v2
+    ports:
+      - 127.0.0.1:3000:3000
+    depends_on:
+      backend: { condition: service_healthy }
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    profiles: [monitoring]
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    depends_on:
+      backend: { condition: service_healthy }
+
+  grafana:
+    image: grafana/grafana:11.3.1
+    profiles: [monitoring]
+    ports:
+      - 127.0.0.1:3300:3000
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: 'false'
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?set GRAFANA_ADMIN_PASSWORD in docker-file/.env}
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./grafana-datasource.yml:/etc/grafana/provisioning/datasources/prometheus.yml:ro
+      - ./grafana-dashboard-provider.yml:/etc/grafana/provisioning/dashboards/dataagent.yml:ro
+      - ./grafana-dashboard.json:/var/lib/grafana/dashboards/dataagent.json:ro
+    depends_on: [prometheus]
+
+volumes:
+  management_data:
+  commerce_data:
+  uploads:
+  grafana_data:

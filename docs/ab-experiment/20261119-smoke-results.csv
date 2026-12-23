@@ -1,0 +1,5 @@
+group,case,thread_id,initial_tables,supplemental_executions,schema_llm_calls,end_to_end_ms,sql_executed,baseline_match,complete,error_count
+A,normal,db21fb03-3859-47c4-abaa-9ca5ad589ef2,orders,0,2,49843,true,true,true,0
+B,normal,b4817e2e-3e38-4101-b934-45ad9847f8cb,orders,0,1,39471,true,true,true,0
+A,missing,afdf3e6d-714c-4a43-af92-484327703dae,orders,0,2,46523,false,false,true,0
+B,missing,bba3396b-a0a7-470f-9f78-81d15d129dea,orders,1,2,66426,true,true,true,0

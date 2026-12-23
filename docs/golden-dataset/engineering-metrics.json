@@ -1,0 +1,26 @@
+{
+  "generatedAt": "2026-12-08T12:06:28+08:00",
+  "retrieval": {
+    "datasetSize": 10,
+    "baselineRecallAt5Percent": 60.0,
+    "hybridRecallAt5Percent": 100.0,
+    "baselineP95Micros": 9.3,
+    "hybridP95Micros": 262.8,
+    "scope": "fixed offline schema corpus with captured deterministic vector rankings"
+  },
+  "sqlSafety": {
+    "caseCount": 20,
+    "dangerousCaseCount": 12,
+    "blockingRatePercent": 100.0,
+    "legalFalseRejectRatePercent": 0.0,
+    "p95Micros": 431.3
+  },
+  "checkpoint": {
+    "faultInjectionTrials": 20,
+    "recoverySuccessPercent": 100.0,
+    "restartRepeatedLlmCalls": 20,
+    "resumeRepeatedLlmCalls": 0,
+    "repeatedLlmCallReductionPercent": 100.0,
+    "scope": "real compiled StateGraph with MemorySaver and interruptBefore; node call counters, no real LLM tokens"
+  }
+}

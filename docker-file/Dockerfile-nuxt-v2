@@ -1,0 +1,4 @@
+FROM nginx:1.27-alpine
+COPY docker-file/nginx-observability.conf /etc/nginx/conf.d/default.conf
+COPY data-agent-frontend-nuxt/.output/public /usr/share/nginx/html
+EXPOSE 3000

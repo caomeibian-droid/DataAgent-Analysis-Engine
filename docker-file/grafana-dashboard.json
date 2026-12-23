@@ -1,0 +1,13 @@
+{
+  "uid": "dataagent-dag",
+  "title": "DataAgent DAG execution",
+  "schemaVersion": 39,
+  "time": { "from": "now-1h", "to": "now" },
+  "panels": [
+    { "id": 1, "type": "timeseries", "title": "Analysis requests / second", "gridPos": { "x": 0, "y": 0, "w": 12, "h": 8 }, "targets": [{ "expr": "sum by (status) (rate(dataagent_analysis_requests_total[5m]))", "refId": "A" }] },
+    { "id": 2, "type": "timeseries", "title": "Analysis P50 / P95 seconds", "gridPos": { "x": 12, "y": 0, "w": 12, "h": 8 }, "targets": [{ "expr": "histogram_quantile(0.50, sum by (le) (rate(dataagent_analysis_duration_seconds_bucket[5m])))", "refId": "A" }, { "expr": "histogram_quantile(0.95, sum by (le) (rate(dataagent_analysis_duration_seconds_bucket[5m])))", "refId": "B" }] },
+    { "id": 3, "type": "timeseries", "title": "DAG workers and queue", "gridPos": { "x": 0, "y": 8, "w": 12, "h": 8 }, "targets": [{ "expr": "dataagent_dag_workers_active", "refId": "A" }, { "expr": "dataagent_dag_workers_queued", "refId": "B" }] },
+    { "id": 4, "type": "timeseries", "title": "DAG SQL task failures and repairs", "gridPos": { "x": 12, "y": 8, "w": 12, "h": 8 }, "targets": [{ "expr": "sum by (category) (rate(dataagent_dag_sql_tasks_total{status=\"failed\"}[5m]))", "refId": "A" }, { "expr": "rate(dataagent_sql_repairs_total[5m])", "refId": "B" }] },
+    { "id": 5, "type": "timeseries", "title": "DAG node queue and execution", "gridPos": { "x": 0, "y": 16, "w": 24, "h": 8 }, "targets": [{ "expr": "sum by (type) (rate(dataagent_dag_node_queue_seconds_sum[5m])) / clamp_min(sum by (type) (rate(dataagent_dag_node_queue_seconds_count[5m])), 1)", "refId": "A" }, { "expr": "sum by (type) (rate(dataagent_dag_node_duration_seconds_sum[5m])) / clamp_min(sum by (type) (rate(dataagent_dag_node_duration_seconds_count[5m])), 1)", "refId": "B" }] }
+  ]
+}

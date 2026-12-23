@@ -1,0 +1,54 @@
+{
+  "experimentType": "budget-gated A/B smoke test",
+  "executedAt": "2026-11-19T18:00:00+08:00",
+  "requestLimit": 4,
+  "stopReason": "The application does not expose cumulative billing and cannot enforce a CNY 10 hard limit.",
+  "A": {
+    "commit": "27e7baa85db868a7364a977031f8f705d5988f1c",
+    "workspace": "C:/Users/36006/Documents/ChatGPT/agent项目/DataAgent"
+  },
+  "B": {
+    "description": "current schema joint-assessment and supplemental-recall implementation",
+    "workspace": "C:/Users/36006/Documents/ChatGPT/agent项目/source-audit/spring-ai-alibaba-DataAgent-27e7baa"
+  },
+  "shared": {
+    "chatModel": "qwen3.8-flash",
+    "embeddingModel": "qwen3.7-text-embedding",
+    "database": "H2 product_db official sample fixture",
+    "agentId": 1,
+    "tableTopK": 1,
+    "tableSimilarityThreshold": 0.2,
+    "nl2sqlOnly": true,
+    "authorizedTables": [
+      "categories",
+      "order_items",
+      "orders",
+      "product_categories",
+      "products",
+      "users"
+    ],
+    "note": "TopK=1 is an isolated recall-stress condition and is not the default production configuration."
+  },
+  "questions": [
+    {
+      "id": "normal-01",
+      "category": "schema_sufficient",
+      "question": "订单表共有多少条记录？",
+      "baselineSql": "SELECT COUNT(*) FROM product_db.orders",
+      "baseline": 10
+    },
+    {
+      "id": "missing-01",
+      "category": "real_initial_schema_miss",
+      "question": "按商品分类统计已完成订单的销售额，并按销售额降序排列。",
+      "baselineSql": "SELECT c.name, SUM(oi.unit_price * oi.quantity) AS sales_amount FROM product_db.orders o JOIN product_db.order_items oi ON oi.order_id=o.id JOIN product_db.product_categories pc ON pc.product_id=oi.product_id JOIN product_db.categories c ON c.id=pc.category_id WHERE o.status='completed' GROUP BY c.name ORDER BY sales_amount DESC",
+      "baseline": [
+        ["电子产品", "9196.00"],
+        ["服装", "1375.00"],
+        ["家居用品", "1198.00"],
+        ["图书", "292.00"],
+        ["食品", "56.00"]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: dataagent-schema-experiment
+    environment:
+      POSTGRES_DB: commerce_lab
+      POSTGRES_USER: commerce_lab
+      POSTGRES_PASSWORD: ${EXPERIMENT_DB_PASSWORD:-local_only_change_me}
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - ./sql:/docker-entrypoint-initdb.d:ro
+      - commerce_lab_pgdata:/var/lib/postgresql/data
+    mem_limit: 768m
+    cpus: 1.5
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U commerce_lab -d commerce_lab"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+volumes:
+  commerce_lab_pgdata:

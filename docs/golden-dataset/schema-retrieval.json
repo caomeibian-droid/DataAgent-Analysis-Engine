@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "scope": "offline deterministic schema retrieval fixture",
+  "topK": 5,
+  "questions": [
+    {"traceId":"golden-schema-01","question":"how many orders","requiredTables":["orders"],"baselineExpectedRank":1},
+    {"traceId":"golden-schema-02","question":"order detail quantity","requiredTables":["order_items"],"baselineExpectedRank":1},
+    {"traceId":"golden-schema-03","question":"product stock","requiredTables":["products"],"baselineExpectedRank":1},
+    {"traceId":"golden-schema-04","question":"customer city","requiredTables":["users"],"baselineExpectedRank":1},
+    {"traceId":"golden-schema-05","question":"category classification","requiredTables":["categories"],"baselineExpectedRank":1},
+    {"traceId":"golden-schema-06","question":"product category relation","requiredTables":["product_categories"],"baselineExpectedRank":1},
+    {"traceId":"golden-schema-07","question":"payment method","requiredTables":["payments"],"baselineExpectedRank":6},
+    {"traceId":"golden-schema-08","question":"delivery tracking","requiredTables":["shipments"],"baselineExpectedRank":6},
+    {"traceId":"golden-schema-09","question":"refund reason","requiredTables":["refunds"],"baselineExpectedRank":6},
+    {"traceId":"golden-schema-10","question":"rating comment","requiredTables":["reviews"],"baselineExpectedRank":6}
+  ]
+}

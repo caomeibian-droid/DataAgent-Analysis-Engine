@@ -1,0 +1,95 @@
+{
+  "runs": [
+    {
+      "group": "A",
+      "case": "normal",
+      "threadId": "db21fb03-3859-47c4-abaa-9ca5ad589ef2",
+      "initialRecallTables": ["orders"],
+      "schemaLlmCalls": 2,
+      "endToEndMs": 49843,
+      "sql": "SELECT COUNT(id) AS total_count FROM orders",
+      "result": {"total_count": "10"},
+      "baselineMatch": true,
+      "complete": true,
+      "errors": 0
+    },
+    {
+      "group": "B",
+      "case": "normal",
+      "threadId": "b4817e2e-3e38-4101-b934-45ad9847f8cb",
+      "initialRecallTables": ["orders"],
+      "jointDecision": "DATA_ANALYSIS",
+      "selectedTables": ["orders"],
+      "schemaLlmCalls": 1,
+      "endToEndMs": 39471,
+      "sql": "SELECT COUNT(id) AS total_count FROM orders",
+      "result": {"total_count": "10"},
+      "baselineMatch": true,
+      "complete": true,
+      "errors": 0
+    },
+    {
+      "group": "A",
+      "case": "missing",
+      "threadId": "afdf3e6d-714c-4a43-af92-484327703dae",
+      "initialRecallTables": ["orders"],
+      "decision": "NEED_CLARIFICATION",
+      "schemaLlmCalls": 2,
+      "endToEndMs": 46523,
+      "sql": null,
+      "result": null,
+      "baselineMatch": false,
+      "complete": true,
+      "errors": 0
+    },
+    {
+      "group": "B",
+      "case": "missing",
+      "threadId": "bba3396b-a0a7-470f-9f78-81d15d129dea",
+      "initialRecallTables": ["orders"],
+      "firstJointDecision": "SCHEMA_INSUFFICIENT",
+      "missingEntities": ["商品", "商品分类"],
+      "supplementalExecutions": 1,
+      "supplementalVectorTables": null,
+      "supplementalVectorTablesNote": "The current SSE protocol does not expose the raw supplemental vector result. After merge and relationship expansion, the second joint assessment selected the five tables below.",
+      "secondJointDecision": "DATA_ANALYSIS",
+      "selectedTablesAfterSupplement": ["orders", "order_items", "products", "product_categories", "categories"],
+      "schemaLlmCalls": 2,
+      "endToEndMs": 66426,
+      "sql": "SELECT c.name, SUM(oi.unit_price * oi.quantity) AS sales_amount FROM orders o JOIN order_items oi ON oi.order_id=o.id JOIN product_categories pc ON pc.product_id=oi.product_id JOIN categories c ON c.id=pc.category_id WHERE o.status='completed' GROUP BY c.name ORDER BY sales_amount DESC",
+      "result": [["电子产品", "9196.00"], ["服装", "1375.00"], ["家居用品", "1198.00"], ["图书", "292.00"], ["食品", "56.00"]],
+      "baselineMatch": true,
+      "complete": true,
+      "errors": 0
+    }
+  ],
+  "pairedSummary": {
+    "sampleSizePerCategoryPerGroup": 1,
+    "normal": {
+      "A_ms": 49843,
+      "B_ms": 39471,
+      "B_minus_A_ms": -10372,
+      "observedLatencyChangePercent": -20.81,
+      "A_schemaLlmCalls": 2,
+      "B_schemaLlmCalls": 1,
+      "schemaLlmCallReduction": 1,
+      "schemaLlmCallReductionPercent": 50.0,
+      "A_success": true,
+      "B_success": true
+    },
+    "missing": {
+      "A_ms": 46523,
+      "B_ms": 66426,
+      "B_minus_A_ms": 19903,
+      "observedLatencyChangePercent": 42.78,
+      "A_recovered": false,
+      "B_recovered": true,
+      "A_success": false,
+      "B_success": true
+    },
+    "overallSuccess": {"A": "1/2 (50%)", "B": "2/2 (100%)"},
+    "missingRecovery": {"A": "0/1 (0%)", "B": "1/1 (100%)"},
+    "tokenUsage": "Unavailable: provider usage is not exposed by the current HTTP/SSE response.",
+    "schemaStageTiming": "Unavailable for this smoke run because the client captured end-to-end time but did not timestamp individual SSE events."
+  }
+}
